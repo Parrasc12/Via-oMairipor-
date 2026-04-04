@@ -38,7 +38,7 @@ export default function HomePage() {
   useEffect(()=>{ if("serviceWorker" in navigator){ void navigator.serviceWorker.register("/sw.js"); } },[]);
 
   const shouldReduceMotion = useReducedMotion();
-  const filtered = useMemo(() => busLines.filter(l => `${l.id} ${l.dest}`.toLowerCase().includes(search.toLowerCase())), [search]);
+  const filtered = useMemo(() => search.trim() === '' ? busLines : busLines.filter(l => `${l.id} ${l.dest}`.toLowerCase().includes(search.toLowerCase())), [search]);
 
   const handleOpenLine = useCallback((line: BusLine) => {
     setSelectedLine(line);
@@ -84,6 +84,11 @@ export default function HomePage() {
               />
             );
           })}
+          {filtered.length === 0 && (
+            <p className="col-span-full text-center text-[#666] py-8">
+              Nenhuma linha encontrada para essa busca.
+            </p>
+          )}
         </motion.div>
       </section>
 
