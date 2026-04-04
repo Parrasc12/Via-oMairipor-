@@ -11,7 +11,7 @@ type ScheduleMode = "proximos" | "todos";
 type ScheduleDayType = "auto" | "uteis" | "sab" | "dom";
 
 export default function HomePage() {
-  const [search,setSearch]=useState("");
+  const [search,setSearch]=useState('');
   const [selectedLine,setSelectedLine]=useState<BusLine|null>(null);
   const [tab,setTab]=useState<"hoje"|"amanha">("hoje");
   const [displayMode,setDisplayMode]=useState<ScheduleMode>("proximos");
@@ -38,7 +38,13 @@ export default function HomePage() {
   useEffect(()=>{ if("serviceWorker" in navigator){ void navigator.serviceWorker.register("/sw.js"); } },[]);
 
   const shouldReduceMotion = useReducedMotion();
-  const filtered = useMemo(() => search.trim() === '' ? busLines : busLines.filter(l => `${l.id} ${l.dest}`.toLowerCase().includes(search.toLowerCase())), [search]);
+  const filteredLines = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return busLines;
+    return busLines.filter((line) =>
+      `${line.id} ${line.name} ${line.dest}`.toLowerCase().includes(q)
+    );
+  }, [search]);
 
   const handleOpenLine = useCallback((line: BusLine) => {
     setSelectedLine(line);
@@ -68,7 +74,7 @@ export default function HomePage() {
           transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: "easeOut" }}
           className="grid gap-3 sm:grid-cols-2"
         >
-          {filtered.map((line,index) => {
+          {filteredLines.map((line,index) => {
             const schedule = getScheduleByDay(line,todayInfo.type);
             const next = findNextTime(schedule,now) ?? "--:--";
             return (
@@ -84,7 +90,7 @@ export default function HomePage() {
               />
             );
           })}
-          {filtered.length === 0 && (
+          {filteredLines.length === 0 && (
             <p className="col-span-full text-center text-[#666] py-8">
               Nenhuma linha encontrada para essa busca.
             </p>
