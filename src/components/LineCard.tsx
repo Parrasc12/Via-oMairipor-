@@ -2,11 +2,9 @@ import { motion } from "framer-motion";
 export function LineCard({id,number,destination,nextTime,color,isHoliday,onClick}:{id:string;number:string;destination:string;nextTime:string;color:string;isHoliday:boolean;onClick:()=>void}) {
   return (
     <motion.button
-      layoutId={`line-card-${id}`}
       onClick={onClick}
-      whileHover={{ y: -1, scale: 1.005 }}
       whileTap={{ scale: 0.99 }}
-      transition={{ type: "spring", stiffness: 240, damping: 28, mass: 0.95 }}
+      transition={{ type: "spring", stiffness: 180, damping: 24, mass: 0.9 }}
       className="relative w-full overflow-hidden rounded-[14px] border border-black/5 bg-white p-3 text-left shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-black/30"
       aria-label={`Abrir horários da linha ${number}`}
     >

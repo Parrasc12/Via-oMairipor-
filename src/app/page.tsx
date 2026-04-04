@@ -1,5 +1,5 @@
 "use client";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { ExpandedPanel } from "@/components/ExpandedPanel";
 import { Header } from "@/components/Header";
@@ -36,6 +36,7 @@ export default function HomePage() {
 
   useEffect(()=>{ if("serviceWorker" in navigator){ void navigator.serviceWorker.register("/sw.js"); } },[]);
 
+  const shouldReduceMotion = useReducedMotion();
   const filtered = useMemo(() => busLines.filter(l => `${l.id} ${l.dest}`.toLowerCase().includes(search.toLowerCase())), [search]);
 
   const handleOpenLine = useCallback((line: BusLine) => {
@@ -55,34 +56,30 @@ export default function HomePage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const listVariants = { hidden:{}, show:{ transition:{ staggerChildren:0.04 } } };
-  const itemVariants = { hidden:{opacity:0,y:18}, show:{opacity:1,y:0} };
-
   return (
     <main className="min-h-screen bg-[#FAF9F6] pb-24">
       <Header dayInfo={todayInfo} search={search} onSearch={setSearch} />
       <section className="mx-auto max-w-5xl px-3 py-3">
         <motion.div
-          initial="hidden"
-          animate="show"
-          variants={listVariants}
+          initial={shouldReduceMotion ? undefined : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: "easeOut" }}
           className="grid gap-3 sm:grid-cols-2"
         >
           {filtered.map((line,index) => {
             const schedule = getScheduleByDay(line,todayInfo.type);
             const next = findNextTime(schedule,now) ?? "--:--";
             return (
-              <motion.div key={line.id} variants={itemVariants} transition={{ duration:0.24, ease:"easeOut" }}>
-                <LineCard
-                  id={line.id}
-                  number={line.id}
-                  destination={line.dest}
-                  nextTime={next}
-                  color={lineColors[index]}
-                  isHoliday={todayInfo.isHoliday}
-                  onClick={()=>handleOpenLine(line)}
-                />
-              </motion.div>
+              <LineCard
+                key={line.id}
+                id={line.id}
+                number={line.id}
+                destination={line.dest}
+                nextTime={next}
+                color={lineColors[index]}
+                isHoliday={todayInfo.isHoliday}
+                onClick={()=>handleOpenLine(line)}
+              />
             );
           })}
         </motion.div>
@@ -92,11 +89,11 @@ export default function HomePage() {
         {selectedLine && (
           <>
             <motion.div
-              initial={{opacity:0}}
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0 }}
               animate={{opacity:1}}
               exit={{opacity:0}}
-              transition={{ duration:0.18, ease:"easeOut" }}
-              className="fixed inset-0 z-40 bg-black/45 backdrop-blur-md"
+              transition={{ duration: shouldReduceMotion ? 0 : 0.16, ease:"easeOut" }}
+              className="fixed inset-0 z-40 bg-black/35"
               onClick={()=>setSelectedLine(null)}
             />
             <ExpandedPanel

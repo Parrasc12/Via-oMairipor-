@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { BusLine, DayInfo, findNextTime, getCountdown, getScheduleByDay } from "@/lib/bus-data";
 import { ScheduleGrid } from "./ScheduleGrid";
 export function ExpandedPanel({
@@ -28,6 +28,7 @@ export function ExpandedPanel({
   color: string;
   onClose: () => void;
 }) {
+  const shouldReduceMotion = useReducedMotion();
   const active = tab === "hoje" ? dayInfo : tomorrowInfo;
   const effectiveType = dayType === "auto" ? active.type : dayType;
   const schedule = getScheduleByDay(line, effectiveType);
@@ -44,11 +45,10 @@ export function ExpandedPanel({
     <motion.div
       role="dialog"
       aria-modal="true"
-      layoutId={`line-card-${line.id}`} 
-      initial={{ opacity: 0, y: 18, scale: 0.98 }}
+      initial={shouldReduceMotion ? undefined : { opacity: 0, y: 18, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 18, scale: 0.98 }}
-      transition={{ type: "spring", stiffness: 210, damping: 24, mass: 0.9 }}
+      exit={shouldReduceMotion ? undefined : { opacity: 0, y: 18, scale: 0.98 }}
+      transition={{ type: "spring", stiffness: 180, damping: 24, mass: 0.95, duration: shouldReduceMotion ? 0.15 : undefined }}
       className="fixed inset-0 z-50 flex min-h-screen flex-col overflow-hidden bg-[#FAF9F6] text-[#111] sm:inset-3 sm:rounded-3xl"
     >
       <div className="relative flex-shrink-0 border-b border-black/5 bg-[#FAF9F6] px-4 py-4 shadow-sm sm:rounded-t-3xl sm:px-5">

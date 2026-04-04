@@ -16,7 +16,7 @@ export function ScheduleGrid({ times, now, mode }: { times:string[]; now:Date; m
         const past = isPast(time, now);
         const isNext = next === time;
         return (
-          <div key={`${time}-${index}`} className={`rounded-2xl border px-2 py-2 text-center text-[13px] ${isNext ? "border-black bg-black text-[#F5F5DC] shadow-[0_0_18px_rgba(0,0,0,0.16)]" : past ? "border-black/10 bg-[#f0f0e6] text-[#888] line-through opacity-70" : "border border-[#e0e0d0] bg-white"}`}>
+          <div key={`${time}-${index}`} className={`rounded-2xl border px-2 py-2 text-center text-[13px] ${isNext ? "border-black bg-black text-[#F5F5DC]" : past ? "border-black/10 bg-[#f0f0e6] text-[#888] line-through opacity-70" : "border border-[#e0e0d0] bg-white"}`}>
             {time}
           </div>
         );
