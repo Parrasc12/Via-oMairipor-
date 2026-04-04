@@ -17,24 +17,24 @@ export function ExpandedPanel({line,dayInfo,tomorrowInfo,tab,setTab,showAll,onTo
   const displayLabel = forcedDayType === "auto" ? active.displayLabel : (forcedDayType === "uteis" ? "Dias Úteis" : forcedDayType === "sab" ? "Sábados" : "Domingos e Feriados");
   const next = findNextTime(schedule,now);
   return (
-    <motion.div layoutId={`line-card-${line.id}`} className="fixed inset-2 z-50 overflow-auto overflow-x-hidden rounded-2xl bg-[#FAF9F6] p-3 shadow-xl" transition={{type:"spring",stiffness:400,damping:25}}>
-      <div className="mb-3 flex items-start justify-between">
-        <div><h2 className="text-xl font-extrabold" style={{color}}>{line.name}</h2><p className="text-[#555]">{line.dest}</p><p className="mt-1 text-2xl font-black">{next??"--:--"}</p><p className="text-sm text-[#666]">Chega em {getCountdown(next,now)}</p></div>
-        <button onClick={onClose} className="rounded-full border border-black/10 px-2 py-0.5 text-sm">Fechar</button>
+    <motion.div layoutId={`line-card-${line.id}`} className="fixed inset-2 z-50 overflow-auto overflow-x-hidden rounded-2xl bg-[#FAF9F6] p-3 shadow-xl" initial={{opacity:0, scale:0.98}} animate={{opacity:1, scale:1}} exit={{opacity:0, scale:0.98}} transition={{duration:0.22, ease:"easeOut"}}>
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div className="min-w-0"><h2 className="text-xl font-extrabold" style={{color}}>{line.name}</h2><p className="text-[#555] truncate">{line.dest}</p><p className="mt-1 text-2xl font-black">{next??"--:--"}</p><p className="text-sm text-[#666]">Chega em {getCountdown(next,now)}</p></div>
+        <button onClick={onClose} className="rounded-[10px] border border-black/10 bg-[#e0e0d0] px-3 py-1 text-sm font-semibold">Fechar</button>
       </div>
-      <div className="mb-2 flex gap-2">
-        <button onClick={()=>setTab("hoje")} className={`rounded-full px-2 py-0.5 text-sm ${tab==="hoje"?"bg-black text-[#F5F5DC]":"bg-[#e0e0d0]"}`}>Hoje</button>
-        <button onClick={()=>setTab("amanha")} className={`rounded-full px-2 py-0.5 text-sm ${tab==="amanha"?"bg-black text-[#F5F5DC]":"bg-[#e0e0d0]"}`}>Amanhã</button>
+      <div className="mb-2 flex flex-wrap gap-2">
+        <button onClick={()=>setTab("hoje")} className={`rounded-[10px] border px-3 py-1 text-sm ${tab==="hoje"?"border-black bg-black text-[#F5F5DC]":"border-transparent bg-[#e0e0d0] text-[#333]"}`}>Hoje</button>
+        <button onClick={()=>setTab("amanha")} className={`rounded-[10px] border px-3 py-1 text-sm ${tab==="amanha"?"border-black bg-black text-[#F5F5DC]":"border-transparent bg-[#e0e0d0] text-[#333]"}`}>Amanhã</button>
       </div>
-      <div className="mb-2 flex gap-2">
-        <button onClick={() => { setIsNextOnly(true); }} className={`rounded-full px-2 py-0.5 text-sm ${isNextOnly?"bg-black text-[#F5F5DC]":"bg-[#e0e0d0]"}`}>Próximos</button>
-        <button onClick={() => { setIsNextOnly(false); }} className={`rounded-full px-2 py-0.5 text-sm ${!isNextOnly?"bg-black text-[#F5F5DC]":"bg-[#e0e0d0]"}`}>Todos</button>
+      <div className="mb-2 flex flex-wrap gap-2">
+        <button onClick={() => { setIsNextOnly(true); }} className={`rounded-[10px] border px-3 py-1 text-sm ${isNextOnly?"border-black bg-black text-[#F5F5DC]":"border-transparent bg-[#e0e0d0] text-[#333]"}`}>Próximos</button>
+        <button onClick={() => { setIsNextOnly(false); }} className={`rounded-[10px] border px-3 py-1 text-sm ${!isNextOnly?"border-black bg-black text-[#F5F5DC]":"border-transparent bg-[#e0e0d0] text-[#333]"}`}>Todos</button>
       </div>
-      <div className="mb-2 flex gap-1">
-        <button onClick={() => setForcedDayType("auto")} className={`rounded-full px-2 py-0.5 text-xs ${forcedDayType === "auto" ? "bg-black text-[#F5F5DC]" : "bg-[#e0e0d0]"}`}>Auto</button>
-        <button onClick={() => setForcedDayType("uteis")} className={`rounded-full px-2 py-0.5 text-xs ${forcedDayType === "uteis" ? "bg-black text-[#F5F5DC]" : "bg-[#e0e0d0]"}`}>Úteis</button>
-        <button onClick={() => setForcedDayType("sab")} className={`rounded-full px-2 py-0.5 text-xs ${forcedDayType === "sab" ? "bg-black text-[#F5F5DC]" : "bg-[#e0e0d0]"}`}>Sábado</button>
-        <button onClick={() => setForcedDayType("dom")} className={`rounded-full px-2 py-0.5 text-xs ${forcedDayType === "dom" ? "bg-black text-[#F5F5DC]" : "bg-[#e0e0d0]"}`}>Dom/Feriado</button>
+      <div className="mb-2 flex flex-wrap gap-2">
+        <button onClick={() => setForcedDayType("auto")} className={`rounded-[10px] border px-3 py-1 text-xs ${forcedDayType === "auto" ? "border-black bg-black text-[#F5F5DC]" : "border-transparent bg-[#e0e0d0] text-[#333]"}`}>Auto</button>
+        <button onClick={() => setForcedDayType("uteis")} className={`rounded-[10px] border px-3 py-1 text-xs ${forcedDayType === "uteis" ? "border-black bg-black text-[#F5F5DC]" : "border-transparent bg-[#e0e0d0] text-[#333]"}`}>Úteis</button>
+        <button onClick={() => setForcedDayType("sab")} className={`rounded-[10px] border px-3 py-1 text-xs ${forcedDayType === "sab" ? "border-black bg-black text-[#F5F5DC]" : "border-transparent bg-[#e0e0d0] text-[#333]"}`}>Sábado</button>
+        <button onClick={() => setForcedDayType("dom")} className={`rounded-[10px] border px-3 py-1 text-xs ${forcedDayType === "dom" ? "border-black bg-black text-[#F5F5DC]" : "border-transparent bg-[#e0e0d0] text-[#333]"}`}>Dom/Feriado</button>
       </div>
       <p className="mb-2 rounded-[10px] bg-[#F5F5DC] px-2 py-1 text-sm font-medium text-[#333]">{displayLabel}</p>
       <ScheduleGrid times={schedule} now={now} showAll={showAll} onToggleShowAll={onToggleShowAll} isNextOnly={isNextOnly} />

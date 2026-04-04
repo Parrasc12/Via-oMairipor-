@@ -11,7 +11,7 @@ export function ScheduleGrid({times,now,showAll,onToggleShowAll,isNextOnly}:{tim
         return <div key={`${time}-${index}`} className={`rounded-[10px] border px-1.5 py-1.5 text-center text-sm ${isNext?"border-black bg-black text-[#F5F5DC] shadow-[0_0_12px_rgba(0,0,0,0.3)]":past?"border-black/10 bg-[#f0f0e6] text-[#888] line-through opacity-60":"border-l-4 border-[#000] border-[#e0e0d0] bg-white"}`}>{time}</div>;
       })}
     </div>
-    {!isNextOnly && times.length>12 && <button onClick={onToggleShowAll} className="mt-2 text-sm font-semibold underline">{showAll?"Mostrar menos":"Exibir todos os horários"}</button>}
+    {!isNextOnly && times.length>12 && <button onClick={onToggleShowAll} className="mt-2 rounded-[10px] border border-black/10 bg-[#e0e0d0] px-3 py-1 text-sm font-semibold">{showAll?"Mostrar menos":"Exibir todos os horários"}</button>}
     {next && <p className="mt-1 text-xs text-[#666]">Próximo ônibus em {getCountdown(next,now)}</p>}
   </div>
 }
