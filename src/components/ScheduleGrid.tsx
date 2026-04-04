@@ -11,7 +11,7 @@ export function ScheduleGrid({ times, now, mode }: { times:string[]; now:Date; m
   }
 
   return <div className="space-y-3">
-    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+    <div aria-label="Grade de horários" className="grid grid-cols-3 gap-2 sm:grid-cols-4">
       {visible.map((time, index) => {
         const past = isPast(time, now);
         const isNext = next === time;

@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { ExpandedPanel } from "@/components/ExpandedPanel";
 import { Header } from "@/components/Header";
 import { LineCard } from "@/components/LineCard";
@@ -29,25 +29,44 @@ export default function HomePage() {
     const merged = new Map<string,string>(); maps.forEach(m=>m.forEach((v,k)=>merged.set(k,v))); setHolidayMap(merged);
   } catch { setHolidayMap(new Map()) } finally { setLoading(false) }})();}, [now,tomorrowDate]);
 
-  useEffect(()=>{const i=setInterval(()=>setNow(new Date()),60000); return ()=>clearInterval(i)},[]);
+  useEffect(()=>{
+    const interval = setInterval(() => setNow(new Date()), 60000);
+    return () => clearInterval(interval);
+  }, []);
+
   useEffect(()=>{ if("serviceWorker" in navigator){ void navigator.serviceWorker.register("/sw.js"); } },[]);
 
-  const filtered = useMemo(()=>busLines.filter(l=>`${l.id} ${l.dest}`.toLowerCase().includes(search.toLowerCase())),[search]);
-  const listVariants = { hidden:{}, show:{ transition:{ staggerChildren:0.06, delayChildren:0.05 } } };
-  const itemVariants = { hidden:{opacity:0,y:16}, show:{opacity:1,y:0} };
+  const filtered = useMemo(() => busLines.filter(l => `${l.id} ${l.dest}`.toLowerCase().includes(search.toLowerCase())), [search]);
+
+  const handleOpenLine = useCallback((line: BusLine) => {
+    setSelectedLine(line);
+    setTab("hoje");
+    setDisplayMode("proximos");
+    setScheduleDayType("auto");
+  }, []);
+
+  const listVariants = { hidden:{}, show:{ transition:{ staggerChildren:0.04 } } };
+  const itemVariants = { hidden:{opacity:0,y:18}, show:{opacity:1,y:0} };
 
   return (
     <main className="min-h-screen bg-[#FAF9F6] pb-24">
       <Header dayInfo={todayInfo} search={search} onSearch={setSearch} />
-      <section className="mx-auto max-w-3xl px-4 py-4">
+      <section className="mx-auto max-w-3xl px-3 py-3">
         <motion.div initial="hidden" animate="show" variants={listVariants} className="space-y-3">
-          {filtered.map((line,index)=> {
+          {filtered.map((line,index) => {
             const schedule = getScheduleByDay(line,todayInfo.type);
             const next = findNextTime(schedule,now) ?? "--:--";
             return (
-              <motion.div key={line.id} variants={itemVariants} transition={{ duration:0.32, ease:"easeOut" }}>
-                <LineCard id={line.id} number={line.id} destination={line.dest} nextTime={next} color={lineColors[index]} isHoliday={todayInfo.isHoliday}
-                  onClick={()=>{setSelectedLine(line); setTab("hoje"); setDisplayMode("proximos"); setScheduleDayType("auto");}} />
+              <motion.div key={line.id} variants={itemVariants} transition={{ duration:0.24, ease:"easeOut" }}>
+                <LineCard
+                  id={line.id}
+                  number={line.id}
+                  destination={line.dest}
+                  nextTime={next}
+                  color={lineColors[index]}
+                  isHoliday={todayInfo.isHoliday}
+                  onClick={()=>handleOpenLine(line)}
+                />
               </motion.div>
             );
           })}
@@ -55,20 +74,39 @@ export default function HomePage() {
       </section>
 
       <AnimatePresence>
-        {selectedLine && <>
-          <motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{ duration:0.22, ease:"easeOut" }} className="fixed inset-0 z-40 bg-black/45 backdrop-blur-md" onClick={()=>setSelectedLine(null)} />
-          <ExpandedPanel line={selectedLine} dayInfo={todayInfo} tomorrowInfo={tomorrowInfo} tab={tab} setTab={setTab}
-            displayMode={displayMode} setDisplayMode={setDisplayMode}
-            dayType={scheduleDayType} setDayType={setScheduleDayType}
-            now={now} color={lineColors[busLines.findIndex(l=>l.id===selectedLine.id)]} onClose={()=>setSelectedLine(null)} />
-        </>}
+        {selectedLine && (
+          <>
+            <motion.div
+              initial={{opacity:0}}
+              animate={{opacity:1}}
+              exit={{opacity:0}}
+              transition={{ duration:0.18, ease:"easeOut" }}
+              className="fixed inset-0 z-40 bg-black/45 backdrop-blur-md"
+              onClick={()=>setSelectedLine(null)}
+            />
+            <ExpandedPanel
+              line={selectedLine}
+              dayInfo={todayInfo}
+              tomorrowInfo={tomorrowInfo}
+              tab={tab}
+              setTab={setTab}
+              displayMode={displayMode}
+              setDisplayMode={setDisplayMode}
+              dayType={scheduleDayType}
+              setDayType={setScheduleDayType}
+              now={now}
+              color={lineColors[busLines.findIndex(l => l.id === selectedLine.id)]}
+              onClose={()=>setSelectedLine(null)}
+            />
+          </>
+        )}
       </AnimatePresence>
 
       <AnimatePresence>
         {loading && (
           <motion.div initial={{opacity:1}} exit={{opacity:0}} className="fixed inset-0 z-[60] flex items-center justify-center bg-[#FAF9F6]">
             <div className="text-center">
-              <motion.div animate={{y:[0,-12,0]}} transition={{repeat:Infinity,duration:1}} className="text-5xl">🚌</motion.div>
+              <motion.div animate={{y:[0,-10,0]}} transition={{repeat:Infinity,duration:0.9}} className="text-5xl">🚌</motion.div>
               <p className="mt-3 text-sm text-[#555]">Carregando horários...</p>
             </div>
           </motion.div>
