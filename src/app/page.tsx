@@ -45,14 +45,29 @@ export default function HomePage() {
     setScheduleDayType("auto");
   }, []);
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSelectedLine(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const listVariants = { hidden:{}, show:{ transition:{ staggerChildren:0.04 } } };
   const itemVariants = { hidden:{opacity:0,y:18}, show:{opacity:1,y:0} };
 
   return (
     <main className="min-h-screen bg-[#FAF9F6] pb-24">
       <Header dayInfo={todayInfo} search={search} onSearch={setSearch} />
-      <section className="mx-auto max-w-3xl px-3 py-3">
-        <motion.div initial="hidden" animate="show" variants={listVariants} className="space-y-3">
+      <section className="mx-auto max-w-5xl px-3 py-3">
+        <motion.div
+          initial="hidden"
+          animate="show"
+          variants={listVariants}
+          className="grid gap-3 sm:grid-cols-2"
+        >
           {filtered.map((line,index) => {
             const schedule = getScheduleByDay(line,todayInfo.type);
             const next = findNextTime(schedule,now) ?? "--:--";
