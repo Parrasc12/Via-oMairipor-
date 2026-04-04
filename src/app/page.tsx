@@ -19,14 +19,25 @@ export default function HomePage() {
 
   useEffect(()=>{const i=setInterval(()=>setNow(new Date()),60000); return ()=>clearInterval(i)},[]);
   useEffect(()=>{ if("serviceWorker" in navigator){ void navigator.serviceWorker.register("/sw.js"); } },[]);
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && selectedLine) {
+        setSelectedLine(null);
+        setTab("hoje");
+        setShowAll(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [selectedLine]);
 
   const filtered = useMemo(()=>busLines.filter(l=>`${l.id} ${l.dest}`.toLowerCase().includes(search.toLowerCase())),[search]);
 
   return (
     <main className="min-h-screen bg-[#FAF9F6] pb-24">
       <Header dayInfo={todayInfo} search={search} onSearch={setSearch} />
-      <section className="mx-auto max-w-3xl px-4 py-4">
-        <motion.div initial="hidden" animate="show" variants={{show:{transition:{staggerChildren:0.04}},hidden:{}}} className="space-y-3">
+      <section className="mx-auto max-w-3xl px-3 py-3">
+        <motion.div initial="hidden" animate="show" variants={{show:{transition:{staggerChildren:0.03}},hidden:{}}} className="space-y-3">
           {filtered.map((line,index)=> {
             const schedule = getScheduleByDay(line,todayInfo.type);
             const next = findNextTime(schedule,now) ?? "--:--";
@@ -40,11 +51,13 @@ export default function HomePage() {
 
       <AnimatePresence>
         {selectedLine && <>
-          <motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} className="fixed inset-0 z-40 bg-black/45 backdrop-blur-md" onClick={()=>setSelectedLine(null)} />
+          <motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} className="fixed inset-0 z-40 bg-black/45 backdrop-blur-sm" onClick={()=>setSelectedLine(null)} />
           <ExpandedPanel line={selectedLine} dayInfo={todayInfo} tomorrowInfo={tomorrowInfo} tab={tab} setTab={setTab} showAll={showAll}
             onToggleShowAll={()=>setShowAll(p=>!p)} now={now} color={lineColors[busLines.findIndex(l=>l.id===selectedLine.id)]} onClose={()=>setSelectedLine(null)} />
         </>}
       </AnimatePresence>
+
+      <footer className="text-center py-4 text-xs text-[#666]">Dados fornecidos pela Viação Mairiporã. Consulte horários no site oficial.</footer>
     </main>
   );
 }
