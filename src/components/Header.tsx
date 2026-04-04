@@ -11,7 +11,7 @@ export function Header({ dayInfo, search, onSearch }:{dayInfo:DayInfo; search:st
             <span>{dayInfo.shortLabel}</span>
           </div>
         </div>
-        <SearchBar value={search} onSearch={onSearch} />
+        <SearchBar value={search} onChange={onSearch} />
       </div>
     </header>
   );
