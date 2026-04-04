@@ -55,18 +55,11 @@ export function getCountdown(time: string | null, now: Date): string {
   const diff = Math.round((t.getTime()-now.getTime())/60000), hh=Math.floor(diff/60), mm=diff%60;
   return hh<=0 ? `${mm} min` : `${hh}h ${mm}min`;
 }
-export async function fetchNationalHolidayMap(year:number): Promise<Map<string,string>> {
-  const r = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${year}/BR`, { cache: "force-cache" });
-  if (!r.ok) throw new Error("Falha ao carregar feriados nacionais");
-  const data = await r.json() as Array<{date:string; localName:string}>;
-  return new Map(data.map(x => [x.date, x.localName]));
-}
-export function detectDayInfo(date: Date, national: Map<string,string>): DayInfo {
+export function detectDayInfo(date: Date): DayInfo {
   const iso = toIsoDate(date);
   const mun = feriadosMunicipais.includes(iso);
-  const nat = national.get(iso);
-  if (mun || nat) {
-    const holidayName = nomesFeriados[iso] ?? nat ?? "Feriado";
+  if (mun) {
+    const holidayName = nomesFeriados[iso] ?? "Feriado";
     return { date, isoDate: iso, type:"dom", isHoliday:true, holidayName, shortLabel:`Feriado · ${holidayName}`, displayLabel:`Feriado · ${holidayName} · ${formatLong(date)}` };
   }
   const day = date.getDay();
