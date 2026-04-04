@@ -24,6 +24,7 @@ export function ExpandedPanel({line,dayInfo,tomorrowInfo,tab,setTab,showAll,onTo
   const next = findNextTime(schedule,now);
   const isNextOnlyEffective = tab === "hoje" && isNextOnly;
   const showAllEffective = tab === "amanha" ? true : showAll;
+  const isFutureDay = tab === "amanha";
   return (
     <motion.div layoutId={`line-card-${line.id}`} className="fixed inset-2 z-50 overflow-auto overflow-x-hidden rounded-2xl bg-[#FAF9F6] p-3 shadow-xl" initial={{opacity:0, scale:0.98}} animate={{opacity:1, scale:1}} exit={{opacity:0, scale:0.98}} transition={{duration:0.22, ease:"easeOut"}}>
       <div className="mb-3 flex items-start justify-between gap-3">
@@ -53,7 +54,7 @@ export function ExpandedPanel({line,dayInfo,tomorrowInfo,tab,setTab,showAll,onTo
         </div>
       </div>
       <p className="mb-2 rounded-[10px] bg-[#F5F5DC] px-2 py-1 text-sm font-medium text-[#333]">{displayLabel}</p>
-      <ScheduleGrid times={schedule} now={now} showAll={showAllEffective} onToggleShowAll={onToggleShowAll} isNextOnly={isNextOnlyEffective} />
+      <ScheduleGrid times={schedule} now={now} showAll={showAllEffective} onToggleShowAll={onToggleShowAll} isNextOnly={isNextOnlyEffective} isFutureDay={isFutureDay} />
       {tab==="hoje" && <button onClick={()=>setTab("amanha")} className="mt-3 rounded-[10px] bg-black px-3 py-1 text-sm font-semibold text-[#F5F5DC]">Ver horários de amanhã</button>}
     </motion.div>
   );
