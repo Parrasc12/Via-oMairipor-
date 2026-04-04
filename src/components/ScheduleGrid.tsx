@@ -5,7 +5,7 @@ export function ScheduleGrid({times,now,showAll,onToggleShowAll,isNextOnly}:{tim
   const visible = isNextOnly ? (futureTimes.length > 0 ? futureTimes.slice(0,10) : times.slice(0,10)) : (showAll ? times : times.slice(0,12));
   const next = times.find(t=>!isPast(t,now));
   return <div>
-    <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(70px,1fr))] gap-1.5">
       {visible.map((time,index)=>{
         const past=isPast(time,now), isNext=next===time;
         return <div key={`${time}-${index}`} className={`rounded-[10px] border px-1.5 py-1.5 text-center text-sm ${isNext?"border-black bg-black text-[#F5F5DC] shadow-[0_0_12px_rgba(0,0,0,0.3)]":past?"border-black/10 bg-[#f0f0e6] text-[#888] line-through opacity-60":"border-l-4 border-[#000] border-[#e0e0d0] bg-white"}`}>{time}</div>;

@@ -17,7 +17,7 @@ export function ExpandedPanel({line,dayInfo,tomorrowInfo,tab,setTab,showAll,onTo
   const displayLabel = forcedDayType === "auto" ? active.displayLabel : (forcedDayType === "uteis" ? "Dias Úteis" : forcedDayType === "sab" ? "Sábados" : "Domingos e Feriados");
   const next = findNextTime(schedule,now);
   return (
-    <motion.div layoutId={`line-card-${line.id}`} className="fixed inset-2 z-50 overflow-auto rounded-2xl bg-[#FAF9F6] p-3 shadow-xl" transition={{type:"spring",stiffness:400,damping:25}}>
+    <motion.div layoutId={`line-card-${line.id}`} className="fixed inset-2 z-50 overflow-auto overflow-x-hidden rounded-2xl bg-[#FAF9F6] p-3 shadow-xl" transition={{type:"spring",stiffness:400,damping:25}}>
       <div className="mb-3 flex items-start justify-between">
         <div><h2 className="text-xl font-extrabold" style={{color}}>{line.name}</h2><p className="text-[#555]">{line.dest}</p><p className="mt-1 text-2xl font-black">{next??"--:--"}</p><p className="text-sm text-[#666]">Chega em {getCountdown(next,now)}</p></div>
         <button onClick={onClose} className="rounded-full border border-black/10 px-2 py-0.5 text-sm">Fechar</button>
