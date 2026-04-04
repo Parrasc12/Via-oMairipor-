@@ -43,6 +43,7 @@ export function ExpandedPanel({
 
   return (
     <motion.div
+      layoutId={`line-${line.id}`}
       role="dialog"
       aria-modal="true"
       initial={shouldReduceMotion ? undefined : { opacity: 0, y: 18, scale: 0.98 }}

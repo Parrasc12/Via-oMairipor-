@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useCallback } from "react";
 import { ExpandedPanel } from "@/components/ExpandedPanel";
 import { Header } from "@/components/Header";
 import { LineCard } from "@/components/LineCard";
+import { Notice } from "@/components/Notice";
 import { BusLine, busLines, DayInfo, detectDayInfo, fetchNationalHolidayMap, findNextTime, getScheduleByDay, lineColors } from "@/lib/bus-data";
 
 type ScheduleMode = "proximos" | "todos";
@@ -59,6 +60,7 @@ export default function HomePage() {
   return (
     <main className="min-h-screen bg-[#FAF9F6] pb-24">
       <Header dayInfo={todayInfo} search={search} onSearch={setSearch} />
+      <Notice />
       <section className="mx-auto max-w-5xl px-3 py-3">
         <motion.div
           initial={shouldReduceMotion ? undefined : { opacity: 0, y: 10 }}

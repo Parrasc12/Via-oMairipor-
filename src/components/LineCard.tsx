@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 export function LineCard({id,number,destination,nextTime,color,isHoliday,onClick}:{id:string;number:string;destination:string;nextTime:string;color:string;isHoliday:boolean;onClick:()=>void}) {
   return (
     <motion.button
+      layoutId={`line-${id}`}
       onClick={onClick}
       whileTap={{ scale: 0.99 }}
       transition={{ type: "spring", stiffness: 180, damping: 24, mass: 0.9 }}
