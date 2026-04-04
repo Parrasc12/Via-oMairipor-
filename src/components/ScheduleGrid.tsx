@@ -1,7 +1,8 @@
 import { getCountdown } from "@/lib/bus-data";
 const isPast=(t:string,n:Date)=>{const [h,m]=t.split(":").map(Number); return h*60+m < n.getHours()*60+n.getMinutes()};
-export function ScheduleGrid({times,now,showAll,onToggleShowAll}:{times:string[];now:Date;showAll:boolean;onToggleShowAll:()=>void}) {
-  const visible = showAll ? times : times.slice(0,12);
+export function ScheduleGrid({times,now,showAll,onToggleShowAll,isNextOnly}:{times:string[];now:Date;showAll:boolean;onToggleShowAll:()=>void;isNextOnly:boolean}) {
+  const futureTimes = times.filter(t=>!isPast(t,now));
+  const visible = isNextOnly ? (futureTimes.length > 0 ? futureTimes.slice(0,10) : times.slice(0,10)) : (showAll ? times : times.slice(0,12));
   const next = times.find(t=>!isPast(t,now));
   return <div>
     <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
@@ -10,7 +11,7 @@ export function ScheduleGrid({times,now,showAll,onToggleShowAll}:{times:string[]
         return <div key={`${time}-${index}`} className={`rounded-[10px] border px-1.5 py-1.5 text-center text-sm ${isNext?"border-black bg-black text-[#F5F5DC] shadow-[0_0_12px_rgba(0,0,0,0.3)]":past?"border-black/10 bg-[#f0f0e6] text-[#888] line-through opacity-60":"border-l-4 border-[#000] border-[#e0e0d0] bg-white"}`}>{time}</div>;
       })}
     </div>
-    {times.length>12 && <button onClick={onToggleShowAll} className="mt-2 text-sm font-semibold underline">{showAll?"Mostrar menos":"Exibir todos os horários"}</button>}
+    {!isNextOnly && times.length>12 && <button onClick={onToggleShowAll} className="mt-2 text-sm font-semibold underline">{showAll?"Mostrar menos":"Exibir todos os horários"}</button>}
     {next && <p className="mt-1 text-xs text-[#666]">Próximo ônibus em {getCountdown(next,now)}</p>}
   </div>
 }

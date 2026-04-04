@@ -57,7 +57,7 @@ export default function HomePage() {
         </>}
       </AnimatePresence>
 
-      <footer className="text-center py-4 text-xs text-[#666]">Dados fornecidos pela Viação Mairiporã. Consulte horários no site oficial.</footer>
+      <footer className="text-center py-4 text-xs text-[#666]">Este NÃO é um site oficial da Prefeitura. Este projeto se baseia nos dados publicados no site oficial da Viação Mairiporã: <a href="https://viacaomairipora.com.br/horarios" target="_blank" rel="noopener noreferrer" className="underline text-blue-600">viacaomairipora.com.br/horarios</a></footer>
     </main>
   );
 }
