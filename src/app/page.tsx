@@ -6,11 +6,15 @@ import { Header } from "@/components/Header";
 import { LineCard } from "@/components/LineCard";
 import { BusLine, busLines, DayInfo, detectDayInfo, fetchNationalHolidayMap, findNextTime, getScheduleByDay, lineColors } from "@/lib/bus-data";
 
+type ScheduleMode = "proximos" | "todos";
+type ScheduleDayType = "auto" | "uteis" | "sab" | "dom";
+
 export default function HomePage() {
   const [search,setSearch]=useState("");
   const [selectedLine,setSelectedLine]=useState<BusLine|null>(null);
   const [tab,setTab]=useState<"hoje"|"amanha">("hoje");
-  const [showAll,setShowAll]=useState(false);
+  const [displayMode,setDisplayMode]=useState<ScheduleMode>("proximos");
+  const [scheduleDayType,setScheduleDayType]=useState<ScheduleDayType>("auto");
   const [now,setNow]=useState(new Date());
   const [loading,setLoading]=useState(true);
   const [holidayMap,setHolidayMap]=useState(new Map<string,string>());
@@ -29,34 +33,47 @@ export default function HomePage() {
   useEffect(()=>{ if("serviceWorker" in navigator){ void navigator.serviceWorker.register("/sw.js"); } },[]);
 
   const filtered = useMemo(()=>busLines.filter(l=>`${l.id} ${l.dest}`.toLowerCase().includes(search.toLowerCase())),[search]);
+  const listVariants = { hidden:{}, show:{ transition:{ staggerChildren:0.06, delayChildren:0.05 } } };
+  const itemVariants = { hidden:{opacity:0,y:16}, show:{opacity:1,y:0} };
 
   return (
     <main className="min-h-screen bg-[#FAF9F6] pb-24">
       <Header dayInfo={todayInfo} search={search} onSearch={setSearch} />
       <section className="mx-auto max-w-3xl px-4 py-4">
-        <motion.div initial="hidden" animate="show" variants={{show:{transition:{staggerChildren:0.04}},hidden:{}}} className="space-y-3">
+        <motion.div initial="hidden" animate="show" variants={listVariants} className="space-y-3">
           {filtered.map((line,index)=> {
             const schedule = getScheduleByDay(line,todayInfo.type);
             const next = findNextTime(schedule,now) ?? "--:--";
-            return <motion.div key={line.id} variants={{hidden:{opacity:0,y:16},show:{opacity:1,y:0}}}>
-              <LineCard id={line.id} number={line.id} destination={line.dest} nextTime={next} color={lineColors[index]} isHoliday={todayInfo.isHoliday}
-                onClick={()=>{setSelectedLine(line); setTab("hoje"); setShowAll(false);}} />
-            </motion.div>
+            return (
+              <motion.div key={line.id} variants={itemVariants} transition={{ duration:0.32, ease:"easeOut" }}>
+                <LineCard id={line.id} number={line.id} destination={line.dest} nextTime={next} color={lineColors[index]} isHoliday={todayInfo.isHoliday}
+                  onClick={()=>{setSelectedLine(line); setTab("hoje"); setDisplayMode("proximos"); setScheduleDayType("auto");}} />
+              </motion.div>
+            );
           })}
         </motion.div>
       </section>
 
       <AnimatePresence>
         {selectedLine && <>
-          <motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} className="fixed inset-0 z-40 bg-black/45 backdrop-blur-md" onClick={()=>setSelectedLine(null)} />
-          <ExpandedPanel line={selectedLine} dayInfo={todayInfo} tomorrowInfo={tomorrowInfo} tab={tab} setTab={setTab} showAll={showAll}
-            onToggleShowAll={()=>setShowAll(p=>!p)} now={now} color={lineColors[busLines.findIndex(l=>l.id===selectedLine.id)]} onClose={()=>setSelectedLine(null)} />
+          <motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{ duration:0.22, ease:"easeOut" }} className="fixed inset-0 z-40 bg-black/45 backdrop-blur-md" onClick={()=>setSelectedLine(null)} />
+          <ExpandedPanel line={selectedLine} dayInfo={todayInfo} tomorrowInfo={tomorrowInfo} tab={tab} setTab={setTab}
+            displayMode={displayMode} setDisplayMode={setDisplayMode}
+            dayType={scheduleDayType} setDayType={setScheduleDayType}
+            now={now} color={lineColors[busLines.findIndex(l=>l.id===selectedLine.id)]} onClose={()=>setSelectedLine(null)} />
         </>}
       </AnimatePresence>
 
-      <AnimatePresence>{loading && <motion.div initial={{opacity:1}} exit={{opacity:0}} className="fixed inset-0 z-[60] flex items-center justify-center bg-[#FAF9F6]">
-        <div className="text-center"><motion.div animate={{y:[0,-12,0]}} transition={{repeat:Infinity,duration:1}} className="text-5xl">🚌</motion.div><p className="mt-3 text-sm text-[#555]">Carregando horários...</p></div>
-      </motion.div>}</AnimatePresence>
+      <AnimatePresence>
+        {loading && (
+          <motion.div initial={{opacity:1}} exit={{opacity:0}} className="fixed inset-0 z-[60] flex items-center justify-center bg-[#FAF9F6]">
+            <div className="text-center">
+              <motion.div animate={{y:[0,-12,0]}} transition={{repeat:Infinity,duration:1}} className="text-5xl">🚌</motion.div>
+              <p className="mt-3 text-sm text-[#555]">Carregando horários...</p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </main>
   );
 }
