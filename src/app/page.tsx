@@ -37,7 +37,7 @@ export default function HomePage() {
     <main className="min-h-screen bg-[#FAF9F6] pb-24 overflow-x-hidden">
       <Header dayInfo={todayInfo} search={search} onSearch={setSearch} />
       <section className="mx-auto max-w-3xl px-3 py-3">
-        <motion.div initial="hidden" animate="show" variants={{show:{transition:{staggerChildren:0.03}},hidden:{}}} className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <motion.div initial="hidden" animate="show" variants={{show:{transition:{staggerChildren:0.03}},hidden:{}}} className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3">
           {filtered.map((line,index)=> {
             const schedule = getScheduleByDay(line,todayInfo.type);
             const next = findNextTime(schedule,now) ?? "--:--";
